@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NekoSteam — Waifu Vote</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg-0:#0a0616;
+  --bg-1:#120a24;
+  --pink:#ff2e9a;
+  --pink-dim:#ff2e9a55;
+  --cyan:#22e5ff;
+  --cyan-dim:#22e5ff55;
+  --violet:#7b3fe4;
+  --gold:#ffc94d;
+  --ink:#f1ecff;
+  --ink-dim:#b7aed6;
+  --card:#160c2b;
+  --card-line:#2c1c4a;
+  --radius:16px;
+  --font-display:'Baloo 2', system-ui, sans-serif;
+  --font-body:'Inter', system-ui, sans-serif;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg-0);
+  color:var(--ink);
+  font-family:var(--font-body);
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+}
+
+.fog-layer{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.fog-blob{ position:absolute; border-radius:50%; filter:blur(80px); opacity:.35; animation:drift 22s ease-in-out infinite alternate; }
+.fog-blob.b1{ width:420px; height:420px; background:var(--pink); top:-10%; left:-8%; }
+.fog-blob.b2{ width:380px; height:380px; background:var(--cyan); bottom:-12%; right:-6%; animation-duration:26s; }
+.fog-blob.b3{ width:300px; height:300px; background:var(--violet); top:40%; left:60%; animation-duration:30s; }
+@keyframes drift{ 0%{ transform:translate(0,0) scale(1); } 100%{ transform:translate(40px,60px) scale(1.15); } }
+
+.app-shell{ position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; }
+.container{ width:100%; max-width:1180px; margin:0 auto; padding:0 20px; }
+h1,h2,h3,.brand{ font-family:var(--font-display); }
+.glow-text{ text-shadow:0 0 8px var(--pink-dim), 0 0 20px var(--pink-dim); }
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:12px 22px; border-radius:999px; border:1px solid var(--card-line);
+  background:var(--card); color:var(--ink); font-weight:600; cursor:pointer;
+  font-family:var(--font-body); font-size:.95rem; transition:.2s ease;
+  text-decoration:none;
+}
+.btn:hover{ transform:translateY(-2px); }
+.btn-primary{ background:linear-gradient(135deg,var(--pink),var(--violet)); border:none; box-shadow:0 0 18px var(--pink-dim); }
+.btn-primary:hover{ box-shadow:0 0 28px var(--pink); }
+.btn-outline{ background:transparent; border:1px solid var(--cyan-dim); color:var(--cyan); }
+.btn-outline:hover{ box-shadow:0 0 16px var(--cyan-dim); }
+.btn-gold{ background:linear-gradient(135deg,var(--gold),#ff9a2e); border:none; color:#2a1500; font-weight:800; }
+.btn:disabled{ opacity:.5; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+
+.topbar{ display:flex; align-items:center; justify-content:space-between; padding:16px 0; }
+.topbar .brand{ font-size:1.4rem; font-weight:800; color:var(--ink); }
+.topbar .brand span{ color:var(--pink); }
+.topbar nav{ display:flex; gap:24px; }
+.topbar nav a{ color:var(--ink-dim); text-decoration:none; font-weight:600; font-size:.9rem; padding:6px 2px; border-bottom:2px solid transparent; transition:.2s; }
+.topbar nav a.active, .topbar nav a:hover{ color:var(--ink); border-color:var(--pink); }
+
+.bottom-nav{
+  position:fixed; bottom:0; left:0; right:0; z-index:20;
+  background:rgba(10,6,22,.92); backdrop-filter:blur(10px);
+  border-top:1px solid var(--card-line);
+  display:flex; justify-content:space-around; padding:10px 4px 14px;
+}
+.bottom-nav a{ color:var(--ink-dim); text-decoration:none; font-size:.62rem; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:4px; flex:1; text-align:center; }
+.bottom-nav a.active{ color:var(--pink); }
+.bottom-nav svg{ width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; }
+.bottom-nav{ transition:transform .35s ease; }
+.bottom-nav.nav-hidden{ transform:translateY(100%); }
+.chat-fab{ transition:transform .35s ease, opacity .35s ease; }
+.chat-fab.nav-hidden{ transform:translateY(90px); opacity:0; pointer-events:none; }
+
+main{ position:relative; z-index:1; flex:1; padding-bottom:100px; }
+@media(min-width:900px){ .bottom-nav{ display:none; } main{ padding-bottom:40px; } }
+@media(max-width:899px){ .topbar nav{ display:none; } }
+
+/* ---------- Hero ---------- */
+.wv-hero{
+  text-align:center; padding:28px 0 8px;
+}
+.wv-hero .kicker{
+  display:inline-flex; align-items:center; gap:6px; font-size:.75rem; font-weight:700;
+  color:var(--pink); background:var(--pink-dim); padding:6px 14px; border-radius:999px; margin-bottom:10px;
+}
+.wv-hero h1{ font-size:1.7rem; margin:4px 0; }
+.wv-hero p{ color:var(--ink-dim); font-size:.9rem; max-width:520px; margin:0 auto; }
+.prize-banner{
+  margin:16px auto 0; max-width:480px; display:flex; align-items:center; gap:12px;
+  background:linear-gradient(135deg,#2a1500,#3a1d10); border:1px solid var(--gold);
+  border-radius:14px; padding:12px 16px; box-shadow:0 0 20px #ffc94d33;
+}
+.prize-banner .icon{ font-size:1.6rem; }
+.prize-banner .txt{ text-align:left; font-size:.82rem; color:#ffe9b8; }
+.prize-banner .txt b{ color:var(--gold); }
+
+/* ---------- Status strip ---------- */
+.round-strip{
+  display:flex; justify-content:center; gap:8px; margin:22px 0 6px; flex-wrap:wrap;
+}
+.round-pill{
+  font-size:.72rem; font-weight:700; padding:6px 14px; border-radius:999px;
+  background:var(--card); border:1px solid var(--card-line); color:var(--ink-dim);
+}
+.round-pill.active{ background:linear-gradient(135deg,var(--pink),var(--violet)); color:#fff; border:none; }
+.round-pill.done{ color:var(--cyan); border-color:var(--cyan-dim); }
+
+/* ---------- Champion banner ---------- */
+.champion-card{
+  margin:20px auto; max-width:420px; text-align:center; padding:26px 20px;
+  background:linear-gradient(160deg,#241033,#160c2b); border:1px solid var(--gold);
+  border-radius:20px; box-shadow:0 0 40px #ffc94d40;
+}
+.champion-card img{ width:120px; height:120px; border-radius:50%; object-fit:cover; border:3px solid var(--gold); box-shadow:0 0 24px #ffc94d66; }
+.champion-card .crown{ font-size:1.8rem; }
+.champion-card h2{ margin:8px 0 2px; font-size:1.3rem; }
+.champion-card .sub{ color:var(--ink-dim); font-size:.82rem; }
+.champion-card .you-won{ margin-top:14px; font-size:.85rem; color:var(--gold); font-weight:700; }
+
+/* ---------- Bracket ---------- */
+.bracket-section{ margin-top:18px; }
+.bracket-section h2{ font-size:1.05rem; text-align:center; margin-bottom:14px; }
+.matchup-grid{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:14px; max-width:900px; margin:0 auto;
+}
+.matchup{
+  background:var(--card); border:1px solid var(--card-line); border-radius:16px; padding:12px;
+}
+.matchup .vs-label{ text-align:center; font-size:.68rem; color:var(--ink-dim); margin:6px 0; letter-spacing:.5px; }
+.candidate{
+  display:flex; align-items:center; gap:12px; padding:10px; border-radius:12px; cursor:pointer;
+  border:1.5px solid transparent; transition:.15s;
+  background:#0d0620;
+}
+.candidate:hover{ border-color:var(--cyan-dim); }
+.candidate.voted-mine{ border-color:var(--pink); box-shadow:0 0 14px var(--pink-dim); }
+.candidate.is-winner{ border-color:var(--gold); }
+.candidate.is-loser{ opacity:.45; }
+.candidate.locked{ cursor:default; }
+.candidate img{ width:52px; height:52px; border-radius:10px; object-fit:cover; flex-shrink:0; background:var(--card-line); }
+.candidate .info{ flex:1; min-width:0; }
+.candidate .name{ font-weight:700; font-size:.9rem; }
+.candidate .anime{ font-size:.72rem; color:var(--ink-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.candidate .pct-wrap{ margin-top:5px; height:6px; border-radius:99px; background:var(--card-line); overflow:hidden; }
+.candidate .pct-fill{ height:100%; background:linear-gradient(90deg,var(--cyan),var(--pink)); width:0%; transition:width .5s; }
+.candidate .pct-num{ font-size:.68rem; color:var(--ink-dim); margin-top:3px; }
+.candidate .mine-tag{ font-size:.65rem; color:var(--pink); font-weight:700; }
+.tbd{ display:flex; align-items:center; justify-content:center; height:76px; color:var(--ink-dim); font-size:.78rem; border:1.5px dashed var(--card-line); border-radius:12px; }
+
+.empty-state{ text-align:center; padding:60px 20px; color:var(--ink-dim); }
+.empty-state .big{ font-size:2.4rem; margin-bottom:10px; }
+
+/* ---------- Admin panel ---------- */
+.admin-toggle{ text-align:center; margin:26px 0 4px; }
+.admin-box{
+  max-width:520px; margin:14px auto 0; background:var(--card); border:1px solid var(--pink-dim);
+  border-radius:16px; padding:18px; display:none;
+}
+.admin-box.open{ display:block; }
+.admin-box h3{ margin:0 0 4px; font-size:1rem; }
+.admin-box .hint{ color:var(--ink-dim); font-size:.78rem; margin-bottom:12px; }
+.cand-row{ display:flex; gap:8px; margin-bottom:8px; }
+.cand-row input{
+  flex:1; min-width:0; background:#0d0620; border:1px solid var(--card-line); border-radius:10px;
+  padding:9px 10px; color:var(--ink); font-size:.82rem; outline:none;
+}
+.cand-row input:focus{ border-color:var(--pink); }
+.admin-actions{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+.admin-actions .btn{ width:100%; }
+
+.toast{
+  position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-20px); z-index:1000;
+  background:var(--card); border:1px solid var(--pink-dim); padding:12px 20px; border-radius:12px;
+  font-size:.85rem; opacity:0; transition:.3s; box-shadow:0 0 24px var(--pink-dim); max-width:90vw; text-align:center;
+}
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+  <div class="fog-layer">
+    <div class="fog-blob b1"></div>
+    <div class="fog-blob b2"></div>
+    <div class="fog-blob b3"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="container topbar">
+      <div class="brand">Neko<span>Steam</span></div>
+      <nav>
+        <a href="home.html">Beranda</a>
+        <a href="new-update.html">New Update</a>
+        <a href="search.html">Cari</a>
+        <a href="waifu-vote.html" class="active">Waifu Vote</a>
+        <a href="history.html">Riwayat</a>
+        <a href="profile.html">Profil</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="wv-hero">
+        <span class="kicker">💖 Event Bulanan</span>
+        <h1 id="pageTitle" class="glow-text">Waifu of the Month</h1>
+        <p id="pageSub">Vote waifu favoritmu tiap ronde. Bracket ini bertahap — pilihanmu ikut maju bersama waifu jagoanmu!</p>
+        <div class="prize-banner">
+          <div class="icon">🎁</div>
+          <div class="txt">Kalau waifu pilihanmu di <b>ronde final</b> jadi juara, kamu otomatis dapat <b>Premium 3 hari</b>.</div>
+        </div>
+      </section>
+
+      <div id="roundStrip" class="round-strip"></div>
+
+      <div id="championArea"></div>
+
+      <div id="bracketArea"></div>
+
+      <div id="emptyState" style="display:none;" class="empty-state">
+        <div class="big">🗳️</div>
+        <p>Belum ada bracket Waifu Vote untuk bulan ini.</p>
+      </div>
+
+      <div class="admin-toggle">
+        <button class="btn btn-outline" id="adminToggleBtn" style="display:none;" onclick="toggleAdmin()">🛠 Panel Admin Bracket</button>
+      </div>
+      <div class="admin-box" id="adminBox">
+        <h3>Panel Admin — Waifu Vote</h3>
+        <p class="hint">Halaman ini seharusnya cuma kamu yang lihat/isi (dijaga lewat Firestore Rules memakai email admin). Isi 8 kandidat untuk bracket bulan ini, lalu mulai voting.</p>
+        <div id="candForm"></div>
+        <div class="admin-actions" id="adminActionsSetup">
+          <button class="btn btn-primary" onclick="createBracket()">🚀 Mulai Voting Bulan Ini</button>
+        </div>
+        <div class="admin-actions" id="adminActionsRunning" style="display:none;">
+          <button class="btn btn-primary" onclick="advanceRound()">➡️ Tutup Ronde &amp; Lanjut</button>
+          <button class="btn btn-gold" id="distributeBtn" style="display:none;" onclick="distributeReward()">🎁 Bagikan Hadiah Premium ke Pemenang</button>
+          <button class="btn btn-outline" onclick="resetBracket()">🗑 Hapus Bracket Bulan Ini</button>
+        </div>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <a href="home.html">
+        <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9h14v-9"/></svg>
+        Beranda
+      </a>
+      <a href="search.html">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        Cari
+      </a>
+      <a href="waifu-vote.html" class="active">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.35-9.5-8.8C.6 8.6 2 5 5.5 5c2 0 3.5 1.2 4.5 2.7C11 6.2 12.5 5 14.5 5 18 5 19.4 8.6 21.5 12.2 19 16.65 12 21 12 21z"/></svg>
+        Waifu Vote
+      </a>
+      <a href="history.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        Riwayat
+      </a>
+      <a href="profile.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+        Profil
+      </a>
+    </nav>
+
+    <a href="chat.html" class="chat-fab" aria-label="Live Chat" title="Live Chat" style="position:fixed; right:18px; bottom:88px; z-index:25; width:54px; height:54px; border-radius:50%; background:linear-gradient(135deg,var(--pink),var(--violet)); display:flex; align-items:center; justify-content:center; box-shadow:0 4px 18px var(--pink-dim); text-decoration:none; color:#fff;">
+      <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    </a>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<!-- ============== FIREBASE + LIB AUTH BERSAMA (sama seperti halaman lain) ============== -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+// ============================================================
+// NEKOSTEAM — AUTH & CLOUD DATA
+// Login HANYA lewat Google (Firebase Authentication).
+// Data akun (level, exp, riwayat, rating, komentar, foto profil,
+// banner) disimpan di Cloud Firestore terikat ke uid akun Google —
+// BUKAN localStorage — supaya sinkron di semua perangkat yang
+// login dengan akun yang sama.
+// ============================================================
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAshV6IiDJHG3OKghcoB17lF0bq405dWKQ",
+  authDomain: "nekosteam-v2.firebaseapp.com",
+  projectId: "nekosteam-v2",
+  storageBucket: "nekosteam-v2.firebasestorage.app",
+  messagingSenderId: "688598759417",
+  appId: "1:688598759417:web:96d3786e337d26b29daf28",
+  measurementId: "G-K6HMTCL7C9"
+};
+
+const memStore = {};
+const ns = {
+  get(key){
+    try{ const v = localStorage.getItem("neko_"+key); return v ? JSON.parse(v) : null; }
+    catch(e){ return memStore[key] ?? null; }
+  },
+  set(key, val){
+    try{ localStorage.setItem("neko_"+key, JSON.stringify(val)); }
+    catch(e){ memStore[key] = val; }
+  },
+  remove(key){
+    try{ localStorage.removeItem("neko_"+key); } catch(e){ delete memStore[key]; }
+  }
+};
+
+let fbApp, fbAuth, fbDb;
+function initFirebase(){
+  if (typeof firebase === "undefined") return false;
+  if (!fbApp){
+    fbApp = firebase.initializeApp(firebaseConfig);
+    fbAuth = firebase.auth();
+    if (typeof firebase.analytics === "function"){
+      try { firebase.analytics(); } catch(e){}
+    }
+  }
+  return true;
+}
+function initFirestore(){
+  if (!initFirebase()) return null;
+  if (typeof firebase.firestore !== "function") return null;
+  if (!fbDb) fbDb = firebase.firestore();
+  return fbDb;
+}
+function currentUser(){ return ns.get("user"); }
+function isLoggedIn(){ return !!currentUser(); }
+async function ensureUserDoc(uid, basic){
+  const db = initFirestore();
+  const defaults = {
+    uid, name: basic.name, email: basic.email, photo: basic.photo,
+    level: 1, exp: 0, joined: new Date().toISOString(),
+    history: {}, ratings: {}, customAvatar: null, customBanner: null
+  };
+  if (!db){
+    const existing = ns.get("user") || {};
+    const merged = { ...defaults, ...existing, ...basic, uid };
+    ns.set("user", merged);
+    return merged;
+  }
+  const ref = db.collection("users").doc(uid);
+  const snap = await ref.get();
+  let data;
+  if (!snap.exists){
+    await ref.set(defaults);
+    data = defaults;
+  } else {
+    await ref.update({ name: basic.name, email: basic.email, photo: basic.photo });
+    data = { ...defaults, ...snap.data(), name: basic.name, email: basic.email, photo: basic.photo, uid };
+  }
+  ns.set("user", data);
+  return data;
+}
+async function syncUserFromCloud(){
+  const cached = currentUser();
+  if (!cached) return null;
+  const db = initFirestore();
+  if (!db) return cached;
+  try{
+    const snap = await db.collection("users").doc(cached.uid).get();
+    if (snap.exists){
+      const fresh = { ...cached, ...snap.data(), uid: cached.uid };
+      ns.set("user", fresh);
+      return fresh;
+    }
+  } catch(e){ console.warn("Gagal sync dari cloud:", e); }
+  return cached;
+}
+async function cloudUpdateUser(patch){
+  const cached = currentUser();
+  if (!cached) return null;
+  const merged = { ...cached, ...patch };
+  ns.set("user", merged);
+  const db = initFirestore();
+  if (db){
+    try{ await db.collection("users").doc(cached.uid).update(patch); }
+    catch(e){ console.warn("Gagal simpan ke cloud:", e); }
+  }
+  return merged;
+}
+function signInWithGoogle(onSuccess, onError){
+  if (!initFirebase()){ onError && onError("Firebase SDK belum dimuat."); return; }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  fbAuth.signInWithPopup(provider)
+    .then(async result => {
+      const u = result.user;
+      const profile = await ensureUserDoc(u.uid, { name: u.displayName || "Penonton Baru", email: u.email, photo: u.photoURL || "" });
+      onSuccess && onSuccess(profile);
+    })
+    .catch(err => {
+      if (err && (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request" || err.code === "auth/popup-closed-by-user" || err.code === "auth/operation-not-supported-in-this-environment")){
+        fbAuth.signInWithRedirect(provider).catch(err2 => { onError && onError(err2.message || "Gagal memulai login dengan Google."); });
+        return;
+      }
+      onError && onError(err.message || "Gagal masuk dengan Google.");
+    });
+}
+function checkGoogleRedirectResult(onSuccess, onError, onNoResult){
+  if (!initFirebase()){ onNoResult && onNoResult(); return; }
+  fbAuth.getRedirectResult()
+    .then(async result => {
+      if (!result || !result.user){ onNoResult && onNoResult(); return; }
+      const u = result.user;
+      const profile = await ensureUserDoc(u.uid, { name: u.displayName || "Penonton Baru", email: u.email, photo: u.photoURL || "" });
+      onSuccess && onSuccess(profile);
+    })
+    .catch(err => { onError && onError(err.message || "Gagal masuk dengan Google."); });
+}
+function signOutUser(){
+  if (initFirebase()) { fbAuth.signOut().catch(()=>{}); }
+  ns.remove("user");
+}
+function requireLogin(){
+  if (!isLoggedIn()) window.location.href = "login.html";
+}
+function getAvatarUrl(u){
+  const target = u || currentUser();
+  if (!target) return "";
+  return target.customAvatar || target.photo || "https://api.dicebear.com/7.x/thumbs/svg?seed="+encodeURIComponent(target.email);
+}
+(function applyStoredTheme(){
+  try{
+    const theme = ns.get("theme");
+    if (theme && theme.pink && theme.cyan){
+      document.documentElement.style.setProperty("--pink", theme.pink);
+      document.documentElement.style.setProperty("--cyan", theme.cyan);
+    }
+  } catch(e){}
+})();
+</script>
+
+<!-- ============== LOGIKA WAIFU VOTE ============== -->
+<script>
+requireLogin();
+const db = initFirestore();
+const user = currentUser();
+const ADMIN_EMAIL = "bosraja79@gmail.com"; // sama dengan email admin di firestore.rules
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=> t.classList.remove("show"), 2600);
+}
+
+function currentMonthKey(d = new Date()){
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
+}
+function monthLabel(key){
+  const [y,m] = key.split("-").map(Number);
+  const nama = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  return nama[m-1] + " " + y;
+}
+
+const MONTH_KEY = currentMonthKey();
+const ROUND_NAMES = { 1: "Perempat Final", 2: "Semifinal", 3: "Grand Final" };
+let bracketDoc = null; // dokumen waifu_vote/{MONTH_KEY} versi terbaru
+let bracketRef = null;
+
+document.getElementById("pageTitle").textContent = "Waifu of the Month — " + monthLabel(MONTH_KEY);
+
+if (user && user.email === ADMIN_EMAIL){
+  document.getElementById("adminToggleBtn").style.display = "inline-flex";
+  buildCandidateForm();
+}
+
+function toggleAdmin(){
+  document.getElementById("adminBox").classList.toggle("open");
+}
+
+// ---------- Form input 8 kandidat (setup awal) ----------
+function buildCandidateForm(){
+  const wrap = document.getElementById("candForm");
+  let html = "";
+  for (let i = 1; i <= 8; i++){
+    html += `
+      <div class="cand-row">
+        <input id="cand_name_${i}" placeholder="Nama waifu #${i}">
+        <input id="cand_anime_${i}" placeholder="Dari anime apa">
+        <input id="cand_img_${i}" placeholder="URL gambar">
+      </div>`;
+  }
+  wrap.innerHTML = html;
+}
+
+function buildInitialMatchups(candidateIds){
+  // 8 kandidat -> 4 matchup ronde 1
+  const ms = [];
+  for (let i = 0; i < 4; i++){
+    ms.push({
+      id: "r1m" + (i+1),
+      round: 1,
+      a: candidateIds[i*2],
+      b: candidateIds[i*2+1],
+      votesA: 0, votesB: 0,
+      votersA: [], votersB: [],
+      winner: null
+    });
+  }
+  return ms;
+}
+
+async function createBracket(){
+  if (!db){ showToast("Firestore belum aktif."); return; }
+  const candidates = [];
+  for (let i = 1; i <= 8; i++){
+    const name = document.getElementById("cand_name_"+i).value.trim();
+    const anime = document.getElementById("cand_anime_"+i).value.trim();
+    const img = document.getElementById("cand_img_"+i).value.trim();
+    if (!name){ showToast("Isi dulu nama untuk kandidat #" + i); return; }
+    candidates.push({ id: "c" + i, name, anime: anime || "-", image: img || "" });
+  }
+  const docData = {
+    month: MONTH_KEY,
+    title: "Waifu of the Month — " + monthLabel(MONTH_KEY),
+    status: "voting",
+    round: 1,
+    candidates,
+    matchups: buildInitialMatchups(candidates.map(c => c.id)),
+    champion: null,
+    rewardGiven: false,
+    createdAt: new Date().toISOString()
+  };
+  try{
+    await db.collection("waifu_vote").doc(MONTH_KEY).set(docData);
+    showToast("Bracket bulan ini dibuat! Voting dibuka 🎉");
+    loadBracket();
+  } catch(e){
+    showToast("Gagal membuat bracket: " + e.message);
+  }
+}
+
+async function resetBracket(){
+  if (!db) return;
+  if (!confirm("Yakin hapus bracket Waifu Vote bulan ini? Semua vote akan hilang.")) return;
+  try{
+    await db.collection("waifu_vote").doc(MONTH_KEY).delete();
+    showToast("Bracket dihapus.");
+    loadBracket();
+  } catch(e){ showToast("Gagal menghapus: " + e.message); }
+}
+
+// ---------- Ambil pemenang tiap matchup ronde tertentu, urut sesuai matchup ----------
+function winnersOfRound(doc, round){
+  return doc.matchups
+    .filter(m => m.round === round)
+    .sort((a,b)=> a.id.localeCompare(b.id))
+    .map(m => m.winner);
+}
+
+async function advanceRound(){
+  if (!bracketDoc) return;
+  const doc = bracketDoc;
+  const currentRoundMatchups = doc.matchups.filter(m => m.round === doc.round);
+
+  // Tutup ronde sekarang: tentukan pemenang tiap matchup (suara terbanyak; seri -> kandidat A menang)
+  const closedMatchups = doc.matchups.map(m => {
+    if (m.round !== doc.round || m.winner) return m;
+    const winner = m.votesA >= m.votesB ? m.a : m.b;
+    return { ...m, winner };
+  });
+
+  const winners = winnersOfRound({ ...doc, matchups: closedMatchups }, doc.round);
+
+  if (doc.round >= 3 || winners.length === 1){
+    // Ronde final baru saja ditutup -> ini juara
+    const champion = winners[0];
+    try{
+      await bracketRef.update({ matchups: closedMatchups, status: "finished", champion });
+      showToast("Juara sudah ditentukan! 👑");
+      loadBracket();
+    } catch(e){ showToast("Gagal: " + e.message); }
+    return;
+  }
+
+  // Buat matchup ronde berikutnya dari pasangan pemenang
+  const nextRound = doc.round + 1;
+  const newMatchups = [];
+  for (let i = 0; i < winners.length; i += 2){
+    newMatchups.push({
+      id: "r" + nextRound + "m" + (i/2 + 1),
+      round: nextRound,
+      a: winners[i], b: winners[i+1],
+      votesA: 0, votesB: 0, votersA: [], votersB: [],
+      winner: null
+    });
+  }
+
+  try{
+    await bracketRef.update({
+      matchups: [...closedMatchups, ...newMatchups],
+      round: nextRound
+    });
+    showToast("Lanjut ke ronde " + (ROUND_NAMES[nextRound] || nextRound) + "!");
+    loadBracket();
+  } catch(e){ showToast("Gagal lanjut ronde: " + e.message); }
+}
+
+// ---------- Vote ----------
+async function castVote(matchupId, side){
+  if (!db){ showToast("Firestore belum aktif."); return; }
+  try{
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(bracketRef);
+      if (!snap.exists) throw new Error("Bracket tidak ditemukan.");
+      const data = snap.data();
+      const matchups = data.matchups.map(m => ({ ...m, votersA: [...(m.votersA||[])], votersB: [...(m.votersB||[])] }));
+      const m = matchups.find(x => x.id === matchupId);
+      if (!m) throw new Error("Matchup tidak ditemukan.");
+      if (m.round !== data.round || m.winner) throw new Error("Ronde ini sudah ditutup.");
+      const already = m.votersA.includes(user.uid) || m.votersB.includes(user.uid);
+      if (already) throw new Error("Kamu sudah vote di matchup ini.");
+      if (side === "a"){ m.votesA += 1; m.votersA.push(user.uid); }
+      else { m.votesB += 1; m.votersB.push(user.uid); }
+      tx.update(bracketRef, { matchups });
+    });
+    showToast("Vote kamu tersimpan! 💗");
+    loadBracket();
+  } catch(e){
+    showToast(e.message || "Gagal vote.");
+  }
+}
+
+// ---------- Bagikan hadiah premium ke voters di matchup final yang memilih juara ----------
+async function distributeReward(){
+  if (!bracketDoc || bracketDoc.status !== "finished") return;
+  if (bracketDoc.rewardGiven){ showToast("Hadiah sudah pernah dibagikan."); return; }
+  const finalMatchup = bracketDoc.matchups.find(m => m.round === 3) || bracketDoc.matchups.filter(m=>m.winner).sort((a,b)=>b.round-a.round)[0];
+  if (!finalMatchup){ showToast("Matchup final tidak ditemukan."); return; }
+  const champion = bracketDoc.champion;
+  const winnerUids = champion === finalMatchup.a ? finalMatchup.votersA : finalMatchup.votersB;
+  if (!winnerUids || winnerUids.length === 0){
+    showToast("Tidak ada yang vote pemenang di ronde final.");
+    return;
+  }
+  try{
+    const batch = db.batch();
+    const now = new Date();
+    for (const uid of winnerUids){
+      const uref = db.collection("users").doc(uid);
+      const usnap = await uref.get();
+      const existingUntil = usnap.exists && usnap.data().premiumUntil ? new Date(usnap.data().premiumUntil) : now;
+      const base = existingUntil > now ? existingUntil : now;
+      const newUntil = new Date(base.getTime() + 3*24*60*60*1000);
+      batch.update(uref, { premiumUntil: newUntil.toISOString(), lastPremiumSource: "waifu-vote-" + MONTH_KEY });
+    }
+    await batch.commit();
+    await bracketRef.update({ rewardGiven: true });
+    showToast("Hadiah Premium 3 hari dibagikan ke " + winnerUids.length + " pengguna 🎁");
+    loadBracket();
+  } catch(e){
+    showToast("Gagal membagikan hadiah: " + e.message);
+  }
+}
+
+// ---------- Render ----------
+function candById(doc, id){ return doc.candidates.find(c => c.id === id); }
+
+function renderRoundStrip(doc){
+  const strip = document.getElementById("roundStrip");
+  if (!doc){ strip.innerHTML = ""; return; }
+  let html = "";
+  for (let r = 1; r <= 3; r++){
+    let cls = "round-pill";
+    if (r < doc.round || doc.status === "finished") cls += " done";
+    else if (r === doc.round) cls += " active";
+    html += `<span class="${cls}">${ROUND_NAMES[r]}</span>`;
+  }
+  strip.innerHTML = html;
+}
+
+function renderChampion(doc){
+  const area = document.getElementById("championArea");
+  if (!doc || doc.status !== "finished"){ area.innerHTML = ""; return; }
+  const champ = candById(doc, doc.champion);
+  if (!champ){ area.innerHTML = ""; return; }
+  const finalMatchup = doc.matchups.find(m => m.round === 3);
+  const myWin = finalMatchup && ((doc.champion === finalMatchup.a && finalMatchup.votersA.includes(user.uid)) || (doc.champion === finalMatchup.b && finalMatchup.votersB.includes(user.uid)));
+  area.innerHTML = `
+    <div class="champion-card">
+      <div class="crown">👑</div>
+      ${champ.image ? `<img src="${champ.image}" alt="${champ.name}">` : ""}
+      <h2 class="glow-text">${champ.name}</h2>
+      <div class="sub">Juara Waifu of the Month — ${monthLabel(doc.month)} · dari ${champ.anime}</div>
+      ${myWin ? `<div class="you-won">🎉 Kamu vote pemenang! Premium 3 hari sudah masuk ke akunmu.</div>` : ""}
+    </div>`;
+}
+
+function candidateHTML(doc, m, side){
+  const id = side === "a" ? m.a : m.b;
+  const c = candById(doc, id);
+  if (!c) return `<div class="tbd">Menunggu pemenang ronde sebelumnya…</div>`;
+  const votes = side === "a" ? m.votesA : m.votesB;
+  const voters = side === "a" ? (m.votersA||[]) : (m.votersB||[]);
+  const total = (m.votesA||0) + (m.votesB||0);
+  const pct = total > 0 ? Math.round((votes/total)*100) : 0;
+  const isRoundClosed = m.round < bracketDoc.round || !!m.winner || bracketDoc.status === "finished";
+  const votedMine = voters.includes(user.uid);
+  const iVotedThisMatchup = (m.votersA||[]).includes(user.uid) || (m.votersB||[]).includes(user.uid);
+  const showBar = isRoundClosed || iVotedThisMatchup;
+  let cls = "candidate";
+  if (votedMine) cls += " voted-mine";
+  if (m.winner){ cls += (m.winner === id) ? " is-winner" : " is-loser"; }
+  const locked = isRoundClosed || iVotedThisMatchup;
+  if (locked) cls += " locked";
+  return `
+    <div class="${cls}" ${locked ? "" : `onclick="castVote('${m.id}','${side}')"`}>
+      ${c.image ? `<img src="${c.image}" alt="${c.name}">` : `<div style="width:52px;height:52px;border-radius:10px;background:var(--card-line);"></div>`}
+      <div class="info">
+        <div class="name">${c.name} ${m.winner === id ? "👑" : ""}</div>
+        <div class="anime">${c.anime}</div>
+        ${showBar ? `
+          <div class="pct-wrap"><div class="pct-fill" style="width:${pct}%"></div></div>
+          <div class="pct-num">${pct}% · ${votes} suara ${votedMine ? "· <span class='mine-tag'>pilihanmu</span>" : ""}</div>
+        ` : ""}
+      </div>
+    </div>`;
+}
+
+function renderBracket(doc){
+  const area = document.getElementById("bracketArea");
+  if (!doc){ area.innerHTML = ""; return; }
+  let html = "";
+  for (let r = 1; r <= 3; r++){
+    const ms = doc.matchups.filter(m => m.round === r).sort((a,b)=> a.id.localeCompare(b.id));
+    if (ms.length === 0) continue;
+    html += `<section class="bracket-section"><h2>${ROUND_NAMES[r]}</h2><div class="matchup-grid">`;
+    for (const m of ms){
+      html += `
+        <div class="matchup">
+          ${candidateHTML(doc, m, "a")}
+          <div class="vs-label">VS</div>
+          ${candidateHTML(doc, m, "b")}
+        </div>`;
+    }
+    html += `</div></section>`;
+  }
+  area.innerHTML = html;
+}
+
+function renderAdminState(doc){
+  const setupBtns = document.getElementById("adminActionsSetup");
+  const runningBtns = document.getElementById("adminActionsRunning");
+  const candForm = document.getElementById("candForm");
+  const distributeBtn = document.getElementById("distributeBtn");
+  if (!user || user.email !== ADMIN_EMAIL) return;
+  if (!doc){
+    setupBtns.style.display = "flex";
+    runningBtns.style.display = "none";
+    candForm.style.display = "block";
+  } else {
+    setupBtns.style.display = "none";
+    runningBtns.style.display = "flex";
+    candForm.style.display = "none";
+    const advanceBtn = runningBtns.querySelector("button");
+    if (doc.status === "finished"){
+      advanceBtn.style.display = "none";
+      distributeBtn.style.display = doc.rewardGiven ? "none" : "inline-flex";
+    } else {
+      advanceBtn.style.display = "inline-flex";
+      distributeBtn.style.display = "none";
+    }
+  }
+}
+
+async function loadBracket(){
+  if (!db){
+    document.getElementById("emptyState").style.display = "block";
+    document.getElementById("emptyState").querySelector("p").textContent = "Firestore belum aktif.";
+    return;
+  }
+  bracketRef = db.collection("waifu_vote").doc(MONTH_KEY);
+  bracketRef.onSnapshot(snap => {
+    if (!snap.exists){
+      bracketDoc = null;
+      document.getElementById("emptyState").style.display = "block";
+      document.getElementById("roundStrip").innerHTML = "";
+      document.getElementById("championArea").innerHTML = "";
+      document.getElementById("bracketArea").innerHTML = "";
+      renderAdminState(null);
+      return;
+    }
+    bracketDoc = snap.data();
+    document.getElementById("emptyState").style.display = "none";
+    renderRoundStrip(bracketDoc);
+    renderChampion(bracketDoc);
+    renderBracket(bracketDoc);
+    renderAdminState(bracketDoc);
+  }, err => {
+    console.warn("Gagal memuat bracket:", err);
+  });
+}
+
+loadBracket();
+</script>
+<script>
+// ---- Auto-hide bottom nav on scroll down, show on scroll up ----
+(function(){
+  var lastY = window.scrollY || 0;
+  var navEl = document.querySelector(".bottom-nav");
+  var fabEl = document.querySelector(".chat-fab");
+  var ticking = false;
+  var threshold = 6;
+
+  function onScroll(){
+    var y = window.scrollY || 0;
+    var diff = y - lastY;
+
+    if (Math.abs(diff) > threshold){
+      if (diff > 0 && y > 60){
+        if (navEl) navEl.classList.add("nav-hidden");
+        if (fabEl) fabEl.classList.add("nav-hidden");
+      } else {
+        if (navEl) navEl.classList.remove("nav-hidden");
+        if (fabEl) fabEl.classList.remove("nav-hidden");
+      }
+      lastY = y;
+    }
+
+    if (y <= 0){
+      if (navEl) navEl.classList.remove("nav-hidden");
+      if (fabEl) fabEl.classList.remove("nav-hidden");
+      lastY = 0;
+    }
+    ticking = false;
+  }
+
+  window.addEventListener("scroll", function(){
+    if (!ticking){
+      window.requestAnimationFrame(onScroll);
+      ticking = true;
+    }
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NekoSteam — Beli Premium</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg-0:#0a0616; --bg-1:#120a24;
+  --pink:#ff2e9a; --pink-dim:#ff2e9a55;
+  --cyan:#22e5ff; --cyan-dim:#22e5ff55;
+  --violet:#7b3fe4; --gold:#ffc94d;
+  --ink:#f1ecff; --ink-dim:#b7aed6;
+  --card:#160c2b; --card-line:#2c1c4a;
+  --font-display:'Baloo 2', system-ui, sans-serif;
+  --font-body:'Inter', system-ui, sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{ background:var(--bg-0); color:var(--ink); font-family:var(--font-body); min-height:100vh; overflow-x:hidden; position:relative; }
+.fog-layer{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.fog-blob{ position:absolute; border-radius:50%; filter:blur(80px); opacity:.35; animation:drift 22s ease-in-out infinite alternate; }
+.fog-blob.b1{ width:420px; height:420px; background:var(--pink); top:-10%; left:-8%; }
+.fog-blob.b2{ width:380px; height:380px; background:var(--cyan); bottom:-12%; right:-6%; animation-duration:26s; }
+.fog-blob.b3{ width:300px; height:300px; background:var(--violet); top:40%; left:60%; animation-duration:30s; }
+@keyframes drift{ 0%{ transform:translate(0,0) scale(1); } 100%{ transform:translate(40px,60px) scale(1.15); } }
+.app-shell{ position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; }
+.container{ width:100%; max-width:900px; margin:0 auto; padding:0 20px; }
+h1,h2,h3,.brand{ font-family:var(--font-display); }
+.glow-text{ text-shadow:0 0 8px var(--pink-dim), 0 0 20px var(--pink-dim); }
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 22px; border-radius:999px; border:1px solid var(--card-line); background:var(--card); color:var(--ink); font-weight:600; cursor:pointer; font-family:var(--font-body); font-size:.95rem; transition:.2s ease; text-decoration:none; }
+.btn:hover{ transform:translateY(-2px); }
+.btn-primary{ background:linear-gradient(135deg,var(--pink),var(--violet)); border:none; box-shadow:0 0 18px var(--pink-dim); }
+.btn-outline{ background:transparent; border:1px solid var(--cyan-dim); color:var(--cyan); }
+.btn-gold{ background:linear-gradient(135deg,var(--gold),#ff9a2e); border:none; color:#2a1500; font-weight:800; }
+.btn-danger{ background:transparent; border:1px solid #ff5a5a80; color:#ff8a8a; }
+.btn:disabled{ opacity:.5; cursor:not-allowed; transform:none !important; }
+
+.topbar{ display:flex; align-items:center; justify-content:space-between; padding:16px 0; }
+.topbar .brand{ font-size:1.4rem; font-weight:800; color:var(--ink); }
+.topbar .brand span{ color:var(--pink); }
+.topbar nav{ display:flex; gap:24px; }
+.topbar nav a{ color:var(--ink-dim); text-decoration:none; font-weight:600; font-size:.9rem; padding:6px 2px; border-bottom:2px solid transparent; }
+.topbar nav a.active, .topbar nav a:hover{ color:var(--ink); border-color:var(--pink); }
+.bottom-nav{ position:fixed; bottom:0; left:0; right:0; z-index:20; background:rgba(10,6,22,.92); backdrop-filter:blur(10px); border-top:1px solid var(--card-line); display:flex; justify-content:space-around; padding:10px 4px 14px; }
+.bottom-nav a{ color:var(--ink-dim); text-decoration:none; font-size:.62rem; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:4px; flex:1; text-align:center; }
+.bottom-nav a.active{ color:var(--pink); }
+.bottom-nav svg{ width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; }
+.bottom-nav{ transition:transform .35s ease; }
+.bottom-nav.nav-hidden{ transform:translateY(100%); }
+.chat-fab{ transition:transform .35s ease, opacity .35s ease; }
+.chat-fab.nav-hidden{ transform:translateY(90px); opacity:0; pointer-events:none; }
+main{ position:relative; z-index:1; flex:1; padding-bottom:100px; }
+@media(min-width:900px){ .bottom-nav{ display:none; } main{ padding-bottom:40px; } }
+@media(max-width:899px){ .topbar nav{ display:none; } }
+
+.pm-hero{ text-align:center; padding:26px 0 6px; }
+.pm-hero .kicker{ display:inline-flex; align-items:center; gap:6px; font-size:.75rem; font-weight:700; color:var(--gold); background:#ffc94d1a; padding:6px 14px; border-radius:999px; margin-bottom:10px; }
+.pm-hero h1{ font-size:1.6rem; margin:4px 0; }
+.pm-hero p{ color:var(--ink-dim); font-size:.88rem; max-width:480px; margin:0 auto; }
+
+.current-premium{ max-width:480px; margin:16px auto 0; text-align:center; padding:12px 16px; border-radius:14px; background:linear-gradient(135deg,#2a1500,#3a1d10); border:1px solid var(--gold); color:#ffe9b8; font-size:.85rem; display:none; }
+.current-premium.show{ display:block; }
+
+.plan-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; max-width:800px; margin:26px auto 0; }
+.plan-card{ background:var(--card); border:1px solid var(--card-line); border-radius:20px; padding:22px 18px; text-align:center; position:relative; transition:.2s; }
+.plan-card.popular{ border-color:var(--pink); box-shadow:0 0 24px var(--pink-dim); }
+.plan-card .badge{ position:absolute; top:-11px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg,var(--pink),var(--violet)); font-size:.65rem; font-weight:700; padding:4px 12px; border-radius:999px; }
+.plan-card h3{ margin:6px 0 2px; font-size:1rem; color:var(--ink-dim); font-weight:600; }
+.plan-card .price{ font-family:var(--font-display); font-size:1.7rem; font-weight:800; color:var(--ink); margin:6px 0; }
+.plan-card .price small{ font-size:.7rem; color:var(--ink-dim); font-weight:500; }
+.plan-card .save{ font-size:.72rem; color:var(--cyan); margin-bottom:12px; height:14px; }
+.plan-card .btn{ width:100%; }
+
+.pay-box{ display:none; max-width:420px; margin:26px auto 0; background:var(--card); border:1px solid var(--card-line); border-radius:20px; padding:22px; text-align:center; }
+.pay-box.show{ display:block; }
+.pay-box h3{ margin:0 0 4px; }
+.pay-box .amount{ font-family:var(--font-display); font-size:1.6rem; color:var(--gold); margin:10px 0 2px; }
+.pay-box .amount-note{ font-size:.74rem; color:var(--ink-dim); margin-bottom:16px; }
+.pay-box img.qris{ width:100%; max-width:260px; border-radius:14px; border:1px solid var(--card-line); margin:0 auto 14px; display:block; }
+.pay-box .steps{ text-align:left; font-size:.8rem; color:var(--ink-dim); margin:0 0 18px; padding-left:18px; }
+.pay-box .steps li{ margin-bottom:6px; }
+.pay-box .status-line{ font-size:.82rem; margin-top:14px; padding:10px; border-radius:10px; background:#0d0620; }
+.status-line.pending{ color:var(--gold); }
+.status-line.paid{ color:var(--cyan); }
+.status-line.rejected{ color:#ff8a8a; }
+
+.admin-toggle{ text-align:center; margin:30px 0 4px; }
+.admin-box{ max-width:600px; margin:14px auto 0; background:var(--card); border:1px solid var(--pink-dim); border-radius:16px; padding:18px; display:none; }
+.admin-box.open{ display:block; }
+.admin-box h3{ margin:0 0 10px; font-size:1rem; }
+.admin-box input{ width:100%; background:#0d0620; border:1px solid var(--card-line); border-radius:10px; padding:9px 10px; color:var(--ink); font-size:.82rem; outline:none; margin-bottom:10px; }
+.admin-box input:focus{ border-color:var(--pink); }
+.order-item{ background:#0d0620; border:1px solid var(--card-line); border-radius:12px; padding:12px; margin-bottom:10px; font-size:.8rem; }
+.order-item .row{ display:flex; justify-content:space-between; margin-bottom:3px; color:var(--ink-dim); }
+.order-item .row b{ color:var(--ink); }
+.order-actions{ display:flex; gap:8px; margin-top:10px; }
+.order-actions .btn{ flex:1; padding:8px; font-size:.78rem; }
+.empty-orders{ text-align:center; color:var(--ink-dim); font-size:.82rem; padding:20px; }
+
+.toast{ position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-20px); z-index:1000; background:var(--card); border:1px solid var(--pink-dim); padding:12px 20px; border-radius:12px; font-size:.85rem; opacity:0; transition:.3s; box-shadow:0 0 24px var(--pink-dim); max-width:90vw; text-align:center; }
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+  <div class="fog-layer"><div class="fog-blob b1"></div><div class="fog-blob b2"></div><div class="fog-blob b3"></div></div>
+
+  <div class="app-shell">
+    <header class="container topbar">
+      <div class="brand">Neko<span>Steam</span></div>
+      <nav>
+        <a href="home.html">Beranda</a>
+        <a href="new-update.html">New Update</a>
+        <a href="search.html">Cari</a>
+        <a href="waifu-vote.html">Waifu Vote</a>
+        <a href="premium.html" class="active">Premium</a>
+        <a href="profile.html">Profil</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="pm-hero">
+        <span class="kicker">⭐ Bebas Iklan</span>
+        <h1 class="glow-text">NekoSteam Premium</h1>
+        <p>Nonton semua episode tanpa iklan dan tanpa perlu kunci. Bayar sekali lewat QRIS, admin konfirmasi manual, premium langsung aktif.</p>
+      </section>
+
+      <div class="current-premium" id="currentPremiumBox"></div>
+
+      <div class="plan-grid" id="planGrid">
+        <div class="plan-card" data-plan="weekly" data-days="7" data-price="7000">
+          <h3>Mingguan</h3>
+          <div class="price">Rp7.000<small>/7 hari</small></div>
+          <div class="save">&nbsp;</div>
+          <button class="btn btn-outline" onclick="selectPlan('weekly')">Pilih</button>
+        </div>
+        <div class="plan-card popular" data-plan="monthly" data-days="30" data-price="18000">
+          <div class="badge">Paling Hemat</div>
+          <h3>Bulanan</h3>
+          <div class="price">Rp18.000<small>/30 hari</small></div>
+          <div class="save">≈ Rp600/hari</div>
+          <button class="btn btn-primary" onclick="selectPlan('monthly')">Pilih</button>
+        </div>
+        <div class="plan-card" data-plan="yearly" data-days="365" data-price="150000">
+          <h3>Tahunan</h3>
+          <div class="price">Rp150.000<small>/365 hari</small></div>
+          <div class="save">≈ Rp411/hari</div>
+          <button class="btn btn-outline" onclick="selectPlan('yearly')">Pilih</button>
+        </div>
+      </div>
+
+      <div class="pay-box" id="payBox">
+        <h3 id="payPlanTitle">Paket Bulanan</h3>
+        <div class="amount" id="payAmount">Rp0</div>
+        <div class="amount-note">Transfer <b>tepat sesuai nominal ini</b> (termasuk 3 digit terakhir) supaya admin gampang mencocokkan pembayaranmu.</div>
+        <img class="qris" id="qrisImg" src="" alt="QRIS NekoSteam" style="display:none;">
+        <div id="qrisMissing" style="display:none; color:var(--ink-dim); font-size:.82rem; margin-bottom:14px;">⚠ QRIS belum diatur admin. Hubungi admin dulu sebelum membayar.</div>
+        <ol class="steps">
+          <li>Buka aplikasi e-wallet/m-banking apa saja yang support QRIS</li>
+          <li>Scan gambar QRIS di atas</li>
+          <li>Masukkan nominal <b id="payAmountInline">-</b> persis, lalu bayar</li>
+          <li>Klik tombol "Saya Sudah Bayar" di bawah ini</li>
+          <li>Tunggu admin konfirmasi (biasanya cepat) — status di bawah otomatis update</li>
+        </ol>
+        <button class="btn btn-primary" id="confirmPayBtn" onclick="submitOrder()">✅ Saya Sudah Bayar</button>
+        <button class="btn btn-outline" style="margin-top:8px;" onclick="cancelSelect()">Batal</button>
+        <div class="status-line" id="orderStatusLine" style="display:none;"></div>
+      </div>
+
+      <div class="admin-toggle">
+        <button class="btn btn-outline" id="adminToggleBtn" style="display:none;" onclick="toggleAdmin()">🛠 Panel Admin Premium</button>
+      </div>
+      <div class="admin-box" id="adminBox">
+        <h3>Atur QRIS</h3>
+        <input id="qrisUrlInput" placeholder="URL gambar QRIS (upload ke imgur/i.ibb.co lalu tempel link-nya)">
+        <button class="btn btn-primary" onclick="saveQris()" style="width:100%;">💾 Simpan QRIS</button>
+
+        <h3 style="margin-top:22px;">Order Menunggu Konfirmasi</h3>
+        <div id="pendingOrders"><div class="empty-orders">Memuat…</div></div>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <a href="home.html"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9h14v-9"/></svg>Beranda</a>
+      <a href="search.html"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Cari</a>
+      <a href="premium.html" class="active"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 5.8 6.2.6-4.7 4.2 1.4 6.2L12 16.2l-5.5 3.1 1.4-6.2-4.7-4.2 6.2-.6z"/></svg>Premium</a>
+      <a href="history.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Riwayat</a>
+      <a href="profile.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Profil</a>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<!-- ============== FIREBASE + LIB AUTH BERSAMA ============== -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAshV6IiDJHG3OKghcoB17lF0bq405dWKQ",
+  authDomain: "nekosteam-v2.firebaseapp.com",
+  projectId: "nekosteam-v2",
+  storageBucket: "nekosteam-v2.firebasestorage.app",
+  messagingSenderId: "688598759417",
+  appId: "1:688598759417:web:96d3786e337d26b29daf28",
+  measurementId: "G-K6HMTCL7C9"
+};
+const memStore = {};
+const ns = {
+  get(key){ try{ const v = localStorage.getItem("neko_"+key); return v ? JSON.parse(v) : null; } catch(e){ return memStore[key] ?? null; } },
+  set(key, val){ try{ localStorage.setItem("neko_"+key, JSON.stringify(val)); } catch(e){ memStore[key] = val; } },
+  remove(key){ try{ localStorage.removeItem("neko_"+key); } catch(e){ delete memStore[key]; } }
+};
+let fbApp, fbAuth, fbDb;
+function initFirebase(){
+  if (typeof firebase === "undefined") return false;
+  if (!fbApp){ fbApp = firebase.initializeApp(firebaseConfig); fbAuth = firebase.auth(); }
+  return true;
+}
+function initFirestore(){
+  if (!initFirebase()) return null;
+  if (typeof firebase.firestore !== "function") return null;
+  if (!fbDb) fbDb = firebase.firestore();
+  return fbDb;
+}
+function currentUser(){ return ns.get("user"); }
+function isLoggedIn(){ return !!currentUser(); }
+async function syncUserFromCloud(){
+  const cached = currentUser();
+  if (!cached) return null;
+  const db = initFirestore();
+  if (!db) return cached;
+  try{
+    const snap = await db.collection("users").doc(cached.uid).get();
+    if (snap.exists){ const fresh = { ...cached, ...snap.data(), uid: cached.uid }; ns.set("user", fresh); return fresh; }
+  } catch(e){ console.warn("Gagal sync dari cloud:", e); }
+  return cached;
+}
+function requireLogin(){ if (!isLoggedIn()) window.location.href = "login.html"; }
+(function applyStoredTheme(){
+  try{
+    const theme = ns.get("theme");
+    if (theme && theme.pink && theme.cyan){
+      document.documentElement.style.setProperty("--pink", theme.pink);
+      document.documentElement.style.setProperty("--cyan", theme.cyan);
+    }
+  } catch(e){}
+})();
+</script>
+
+<!-- ============== LOGIKA PREMIUM ============== -->
+<script>
+requireLogin();
+const db = initFirestore();
+let user = currentUser();
+const ADMIN_EMAIL = "bosraja79@gmail.com";
+const PLAN_LABEL = { weekly: "Mingguan (7 hari)", monthly: "Bulanan (30 hari)", yearly: "Tahunan (365 hari)" };
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=> t.classList.remove("show"), 2600);
+}
+function formatRupiah(n){ return "Rp" + n.toLocaleString("id-ID"); }
+
+let selectedPlan = null;   // {plan, days, basePrice}
+let currentOrderId = null;
+let currentOrderUnsub = null;
+let qrisUrl = "";
+
+function renderCurrentPremium(){
+  const box = document.getElementById("currentPremiumBox");
+  const active = user.premiumUntil && new Date(user.premiumUntil) > new Date();
+  if (active){
+    const d = new Date(user.premiumUntil);
+    box.classList.add("show");
+    box.innerHTML = "⭐ Premium kamu aktif sampai <b>" + d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}) + "</b>. Beli lagi kapan saja untuk menambah durasi.";
+  } else {
+    box.classList.remove("show");
+  }
+}
+
+function selectPlan(planKey){
+  const card = document.querySelector(`.plan-card[data-plan="${planKey}"]`);
+  selectedPlan = {
+    plan: planKey,
+    days: parseInt(card.dataset.days),
+    basePrice: parseInt(card.dataset.price)
+  };
+  openPayBox();
+}
+
+function uniqueSuffix(uid){
+  // 3 digit unik dari uid supaya nominal pembayaran gampang dicocokkan admin
+  let hash = 0;
+  for (let i=0;i<uid.length;i++){ hash = (hash*31 + uid.charCodeAt(i)) % 900; }
+  return 100 + hash;
+}
+
+function openPayBox(){
+  const total = selectedPlan.basePrice + uniqueSuffix(user.uid);
+  selectedPlan.total = total;
+  document.getElementById("payPlanTitle").textContent = "Paket " + PLAN_LABEL[selectedPlan.plan];
+  document.getElementById("payAmount").textContent = formatRupiah(total);
+  document.getElementById("payAmountInline").textContent = formatRupiah(total);
+  document.getElementById("payBox").classList.add("show");
+  document.getElementById("orderStatusLine").style.display = "none";
+  document.getElementById("confirmPayBtn").style.display = "inline-flex";
+  if (qrisUrl){
+    document.getElementById("qrisImg").src = qrisUrl;
+    document.getElementById("qrisImg").style.display = "block";
+    document.getElementById("qrisMissing").style.display = "none";
+  } else {
+    document.getElementById("qrisImg").style.display = "none";
+    document.getElementById("qrisMissing").style.display = "block";
+  }
+  document.getElementById("payBox").scrollIntoView({ behavior:"smooth", block:"center" });
+}
+
+function cancelSelect(){
+  selectedPlan = null;
+  document.getElementById("payBox").classList.remove("show");
+  if (currentOrderUnsub){ currentOrderUnsub(); currentOrderUnsub = null; }
+}
+
+async function submitOrder(){
+  if (!db || !selectedPlan) return;
+  document.getElementById("confirmPayBtn").disabled = true;
+  try{
+    const orderRef = await db.collection("premium_orders").add({
+      uid: user.uid,
+      userName: user.name || "-",
+      userEmail: user.email || "-",
+      plan: selectedPlan.plan,
+      days: selectedPlan.days,
+      basePrice: selectedPlan.basePrice,
+      total: selectedPlan.total,
+      status: "pending",
+      createdAt: new Date().toISOString()
+    });
+    currentOrderId = orderRef.id;
+    showToast("Terkirim! Menunggu admin konfirmasi pembayaranmu.");
+    document.getElementById("confirmPayBtn").style.display = "none";
+    watchOrder(orderRef.id);
+  } catch(e){
+    showToast("Gagal kirim konfirmasi: " + e.message);
+    document.getElementById("confirmPayBtn").disabled = false;
+  }
+}
+
+function watchOrder(orderId){
+  const line = document.getElementById("orderStatusLine");
+  line.style.display = "block";
+  if (currentOrderUnsub) currentOrderUnsub();
+  currentOrderUnsub = db.collection("premium_orders").doc(orderId).onSnapshot(async snap => {
+    if (!snap.exists) return;
+    const o = snap.data();
+    if (o.status === "pending"){
+      line.className = "status-line pending";
+      line.textContent = "⏳ Menunggu admin memverifikasi pembayaran…";
+    } else if (o.status === "paid"){
+      line.className = "status-line paid";
+      line.textContent = "✅ Pembayaran dikonfirmasi! Premium sudah aktif di akunmu.";
+      const fresh = await syncUserFromCloud();
+      if (fresh){ user = fresh; renderCurrentPremium(); }
+    } else if (o.status === "rejected"){
+      line.className = "status-line rejected";
+      line.textContent = "❌ Pembayaran ditolak admin (kemungkinan nominal tidak cocok). Silakan hubungi admin atau coba lagi.";
+      document.getElementById("confirmPayBtn").style.display = "inline-flex";
+      document.getElementById("confirmPayBtn").disabled = false;
+    }
+  });
+}
+
+// ---------- Admin ----------
+function toggleAdmin(){ document.getElementById("adminBox").classList.toggle("open"); }
+
+async function loadQrisSetting(){
+  if (!db) return;
+  try{
+    const snap = await db.collection("settings").doc("premium").get();
+    if (snap.exists){ qrisUrl = snap.data().qrisImageUrl || ""; }
+    document.getElementById("qrisUrlInput").value = qrisUrl;
+  } catch(e){ console.warn("Gagal ambil setting QRIS:", e); }
+}
+
+async function saveQris(){
+  if (!db) return;
+  const url = document.getElementById("qrisUrlInput").value.trim();
+  try{
+    await db.collection("settings").doc("premium").set({ qrisImageUrl: url }, { merge: true });
+    qrisUrl = url;
+    showToast("QRIS tersimpan.");
+  } catch(e){ showToast("Gagal simpan QRIS: " + e.message); }
+}
+
+function extendPremium(existingIso, days){
+  const now = new Date();
+  const base = existingIso && new Date(existingIso) > now ? new Date(existingIso) : now;
+  return new Date(base.getTime() + days*24*60*60*1000).toISOString();
+}
+
+async function confirmOrder(orderId, uid, days){
+  if (!db) return;
+  try{
+    const uref = db.collection("users").doc(uid);
+    const usnap = await uref.get();
+    const existing = usnap.exists ? usnap.data().premiumUntil : null;
+    const newUntil = extendPremium(existing, days);
+    await uref.update({ premiumUntil: newUntil });
+    await db.collection("premium_orders").doc(orderId).update({ status: "paid", confirmedAt: new Date().toISOString() });
+    showToast("Order dikonfirmasi, premium user diperpanjang.");
+  } catch(e){ showToast("Gagal konfirmasi: " + e.message); }
+}
+
+async function rejectOrder(orderId){
+  if (!db) return;
+  try{
+    await db.collection("premium_orders").doc(orderId).update({ status: "rejected" });
+    showToast("Order ditolak.");
+  } catch(e){ showToast("Gagal menolak: " + e.message); }
+}
+
+function renderPendingOrders(list){
+  const wrap = document.getElementById("pendingOrders");
+  if (list.length === 0){ wrap.innerHTML = '<div class="empty-orders">Tidak ada order menunggu konfirmasi 🎉</div>'; return; }
+  list.sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
+  wrap.innerHTML = list.map(o => `
+    <div class="order-item">
+      <div class="row"><span>Nama</span><b>${o.userName}</b></div>
+      <div class="row"><span>Email</span><b>${o.userEmail}</b></div>
+      <div class="row"><span>Paket</span><b>${PLAN_LABEL[o.plan] || o.plan}</b></div>
+      <div class="row"><span>Nominal Masuk</span><b>${formatRupiah(o.total)}</b></div>
+      <div class="row"><span>Waktu</span><b>${new Date(o.createdAt).toLocaleString("id-ID")}</b></div>
+      <div class="order-actions">
+        <button class="btn btn-gold" onclick="confirmOrder('${o.id}','${o.uid}',${o.days})">✅ Tandai Lunas</button>
+        <button class="btn btn-danger" onclick="rejectOrder('${o.id}')">❌ Tolak</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function listenPendingOrders(){
+  if (!db) return;
+  db.collection("premium_orders").where("status","==","pending").onSnapshot(snap => {
+    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderPendingOrders(list);
+  }, err => console.warn("Gagal dengarkan order pending:", err));
+}
+
+async function init(){
+  const fresh = await syncUserFromCloud();
+  if (fresh) user = fresh;
+  renderCurrentPremium();
+  await loadQrisSetting();
+  if (user.email === ADMIN_EMAIL){
+    document.getElementById("adminToggleBtn").style.display = "inline-flex";
+    listenPendingOrders();
+  }
+}
+init();
+</script>
+<script>
+// ---- Auto-hide bottom nav on scroll down, show on scroll up ----
+(function(){
+  var lastY = window.scrollY || 0;
+  var navEl = document.querySelector(".bottom-nav");
+  var fabEl = document.querySelector(".chat-fab");
+  var ticking = false;
+  var threshold = 6;
+
+  function onScroll(){
+    var y = window.scrollY || 0;
+    var diff = y - lastY;
+
+    if (Math.abs(diff) > threshold){
+      if (diff > 0 && y > 60){
+        if (navEl) navEl.classList.add("nav-hidden");
+        if (fabEl) fabEl.classList.add("nav-hidden");
+      } else {
+        if (navEl) navEl.classList.remove("nav-hidden");
+        if (fabEl) fabEl.classList.remove("nav-hidden");
+      }
+      lastY = y;
+    }
+
+    if (y <= 0){
+      if (navEl) navEl.classList.remove("nav-hidden");
+      if (fabEl) fabEl.classList.remove("nav-hidden");
+      lastY = 0;
+    }
+    ticking = false;
+  }
+
+  window.addEventListener("scroll", function(){
+    if (!ticking){
+      window.requestAnimationFrame(onScroll);
+      ticking = true;
+    }
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
